@@ -10,11 +10,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 
-/**
- * Right-click: become the Hour Spirit.
- * While transformed: right-click = cast selected power, sneak + right-click = cycle power.
- * The last power in the cycle (Dismiss) turns you back.
- */
 public class HourglassItem extends Item {
     public HourglassItem(Properties properties) {
         super(properties);
@@ -34,7 +29,7 @@ public class HourglassItem extends Item {
             int next = (state % Powers.Power.values().length) + 1;
             SpiritState.set(sp, next);
             Powers.Power p = Powers.Power.values()[next - 1];
-            sp.displayClientMessage(Component.literal("Selected: " + p.label), true);
+            sp.sendSystemMessage(Component.literal("Selected: " + p.label));
         } else {
             Powers.cast(sp, sl, Powers.Power.values()[state - 1], stack);
         }
