@@ -19,7 +19,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
-/** Original "time bullet" powers, keyed to clock numerals. */
 public final class Powers {
     public enum Power {
         QUICKENING("I - Quickening (speed up your own time)", 60),
@@ -40,7 +39,7 @@ public final class Powers {
     private record Snapshot(ServerLevel level, double x, double y, double z, float health) {}
 
     private static final Map<UUID, ArrayDeque<Snapshot>> HISTORY = new HashMap<>();
-    private static final int MAX_SNAPSHOTS = 24; // every 5 ticks -> ~6 seconds
+    private static final int MAX_SNAPSHOTS = 24;
 
     private Powers() {}
 
@@ -73,7 +72,7 @@ public final class Powers {
         SpiritState.set(sp, 1);
         sl.playSound(null, sp.blockPosition(), SoundEvents.BELL_BLOCK, SoundSource.PLAYERS, 1.5f, 0.5f);
         sl.sendParticles(ParticleTypes.END_ROD, sp.getX(), sp.getY() + 1.0, sp.getZ(), 40, 0.5, 1.0, 0.5, 0.1);
-        sp.displayClientMessage(Component.literal("Midnight strikes. You are the Hour Spirit."), true);
+        sp.sendSystemMessage(Component.literal("Midnight strikes. You are the Hour Spirit."));
     }
 
     public static void cast(ServerPlayer sp, ServerLevel sl, Power power, ItemStack stack) {
@@ -89,7 +88,7 @@ public final class Powers {
             case STASIS -> stasis(sp, sl);
             case DISMISS -> {
                 SpiritState.set(sp, 0);
-                sp.displayClientMessage(Component.literal("The clock fades. You are mortal again."), true);
+                sp.sendSystemMessage(Component.literal("The clock fades. You are mortal again."));
                 return;
             }
         }
@@ -115,7 +114,7 @@ public final class Powers {
             }
         }
         if (hit == null) {
-            sp.displayClientMessage(Component.literal("The bullet finds nothing."), true);
+            sp.sendSystemMessage(Component.literal("The bullet finds nothing."));
             return false;
         }
         hit.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 140, 5));
@@ -126,12 +125,12 @@ public final class Powers {
     private static boolean rewind(ServerPlayer sp, ServerLevel sl) {
         ArrayDeque<Snapshot> q = HISTORY.get(sp.getUUID());
         if (q == null || q.isEmpty()) {
-            sp.displayClientMessage(Component.literal("Not enough time has passed to rewind."), true);
+            sp.sendSystemMessage(Component.literal("Not enough time has passed to rewind."));
             return false;
         }
         Snapshot s = q.peekFirst();
         if (s.level() != sl) {
-            sp.displayClientMessage(Component.literal("Time cannot be rewound across dimensions."), true);
+            sp.sendSystemMessage(Component.literal("Time cannot be rewound across dimensions."));
             return false;
         }
         sl.sendParticles(ParticleTypes.REVERSE_PORTAL, sp.getX(), sp.getY() + 1, sp.getZ(), 30, 0.4, 0.8, 0.4, 0.2);
